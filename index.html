@@ -1,0 +1,1703 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ember &amp; Bun — Smash Burger Scroll Story</title>
+  <meta name="description" content="A dark, full-screen, three-section scroll story for Ember &amp; Bun, featuring frame-scrubbed smash-burger cinematography." />
+  <meta property="og:title" content="Ember &amp; Bun — Smash Burger Scroll Story" />
+  <meta property="og:description" content="A dark, full-screen, three-section scroll story for Ember &amp; Bun, featuring frame-scrubbed smash-burger cinematography." />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="preload" href="/fonts/castoro-regular.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="/fonts/castoro-italic.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="/fonts/jost-variable.woff2" as="font" type="font/woff2" crossorigin />
+  <style>
+    @font-face {
+      font-family: 'Castoro';
+      font-style: normal;
+      font-weight: 400;
+      font-display: block;
+      src: url('/fonts/castoro-regular.woff2') format('woff2');
+    }
+    @font-face {
+      font-family: 'Castoro';
+      font-style: italic;
+      font-weight: 400;
+      font-display: block;
+      src: url('/fonts/castoro-italic.woff2') format('woff2');
+    }
+    @font-face {
+      font-family: 'Jost';
+      font-style: normal;
+      font-weight: 400 700;
+      font-display: block;
+      src: url('/fonts/jost-variable.woff2') format('woff2');
+    }
+
+    :root {
+      --bg: #110E09;
+      --ink: #F6EEDC;
+      --mus: #E3B23C;
+      --dark: #17130F;
+      --body: rgba(246, 238, 220, .86);
+      --u: min(calc(100vw / 1440), calc(100svh / 810));
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      background: var(--bg);
+      color: var(--ink);
+      overflow-x: clip;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: 'Castoro', Georgia, serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button {
+      font: inherit;
+      color: inherit;
+      background: none;
+      border: 0;
+      padding: 0;
+      cursor: pointer;
+    }
+
+    button:focus-visible,
+    a:focus-visible {
+      outline: 2px solid var(--mus);
+      outline-offset: 3px;
+    }
+
+    /* Fixed Navigation */
+    #nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 20;
+      height: calc(64 * var(--u));
+      padding: 0 calc(28 * var(--u));
+      display: flex;
+      align-items: center;
+      background: transparent;
+      user-select: none;
+    }
+
+    .nav-menu {
+      width: calc(30 * var(--u));
+      height: calc(20 * var(--u));
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      flex-shrink: 0;
+      transition: opacity .2s ease;
+    }
+    .nav-menu:hover { opacity: .75; }
+    .nav-menu span {
+      display: block;
+      width: 100%;
+      height: 2px;
+      background: var(--ink);
+      border-radius: 1px;
+    }
+
+    .fl-wrap {
+      position: relative;
+      display: inline-block;
+    }
+    .fl {
+      position: absolute;
+      top: -.36em;
+      width: .32em;
+      height: .42em;
+      color: var(--mus);
+      pointer-events: none;
+      overflow: visible;
+    }
+    .fl-e { left: .12em; }
+    .fl-amp { left: .05em; }
+
+    .nav-wm {
+      font-family: 'Castoro', Georgia, serif;
+      font-weight: 400;
+      font-size: calc(25 * var(--u));
+      letter-spacing: .01em;
+      line-height: 1;
+      margin-left: calc(30 * var(--u));
+      white-space: nowrap;
+      color: var(--ink);
+    }
+
+    .nav-logo {
+      position: absolute;
+      left: 50%;
+      top: calc(37 * var(--u));
+      transform: translate(-50%, -50%);
+      font-family: 'Castoro', Georgia, serif;
+      font-weight: 400;
+      font-size: calc(42.5 * var(--u));
+      letter-spacing: .02em;
+      line-height: 1;
+      -webkit-text-stroke: .2px currentColor;
+      white-space: nowrap;
+      color: var(--ink);
+    }
+
+    .nav-links {
+      margin-left: auto;
+      display: flex;
+      align-items: center;
+      gap: calc(35 * var(--u));
+    }
+    .nav-links a {
+      font-family: 'Jost', sans-serif;
+      font-weight: 600;
+      font-size: calc(13.5 * var(--u));
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      color: var(--ink);
+      transition: color .2s ease;
+    }
+    .nav-links a:hover {
+      color: var(--mus);
+    }
+
+    .nav-pill {
+      margin-left: calc(28 * var(--u));
+      height: calc(40 * var(--u));
+      padding: 0 calc(20 * var(--u));
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Jost', sans-serif;
+      font-weight: 600;
+      font-size: calc(13 * var(--u));
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      color: var(--mus);
+      border: 1.5px solid var(--mus);
+      border-radius: 999px;
+      white-space: nowrap;
+      transition: background-color .2s ease, color .2s ease;
+    }
+    .nav-pill:hover {
+      background: var(--mus);
+      color: var(--dark);
+    }
+
+    .nav-search {
+      width: calc(26 * var(--u));
+      height: calc(26 * var(--u));
+      margin-left: calc(24 * var(--u));
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--ink);
+      flex-shrink: 0;
+      transition: color .2s ease;
+    }
+    .nav-search:hover { color: var(--mus); }
+    .nav-search svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* Fixed Chat Button */
+    #chat {
+      position: fixed;
+      z-index: 21;
+      width: calc(72 * var(--u));
+      height: calc(72 * var(--u));
+      border-radius: 50%;
+      background: var(--mus);
+      color: var(--dark);
+      right: calc(26 * var(--u));
+      bottom: calc(50vh - 392 * var(--u));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, .4);
+      transition: transform .2s ease, filter .2s ease;
+    }
+    #chat:hover {
+      transform: scale(1.05);
+      filter: brightness(1.05);
+    }
+    #chat svg {
+      width: 44%;
+      height: 44%;
+      display: block;
+    }
+
+    /* Story & Sticky Stage */
+    #story {
+      position: relative;
+      width: 100%;
+      height: 700svh;
+      background: var(--bg);
+    }
+
+    #stage {
+      position: sticky;
+      top: 0;
+      width: 100%;
+      height: 100svh;
+      overflow: hidden;
+      background: var(--bg);
+    }
+
+    #plate {
+      position: absolute;
+      z-index: 1;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      user-select: none;
+      display: block;
+      object-fit: cover;
+      will-change: opacity;
+    }
+
+    #cv {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 2;
+      display: block;
+      pointer-events: none;
+    }
+
+    .ui {
+      position: absolute;
+      inset: 0;
+      z-index: 4;
+      pointer-events: none;
+    }
+    .ui a,
+    .ui button {
+      pointer-events: auto;
+    }
+
+    /* Shared Type Classes */
+    .eb {
+      font-family: 'Jost', sans-serif;
+      font-weight: 600;
+      font-size: calc(17.5 * var(--u));
+      letter-spacing: .16em;
+      line-height: 1;
+      color: var(--mus);
+      text-transform: uppercase;
+      margin: 0;
+    }
+
+    .h {
+      font-family: 'Castoro', Georgia, serif;
+      font-weight: 400;
+      text-transform: uppercase;
+      font-size: calc(55 * var(--u));
+      line-height: 1.02;
+      letter-spacing: -.008em;
+      -webkit-text-stroke: .2px currentColor;
+      color: var(--ink);
+      margin: 0;
+    }
+
+    .p {
+      font-family: 'Castoro', Georgia, serif;
+      font-weight: 400;
+      font-size: calc(25.5 * var(--u));
+      line-height: 1.36;
+      color: var(--body);
+      margin: 0;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: calc(54 * var(--u));
+      padding: 0 calc(26 * var(--u));
+      gap: calc(14 * var(--u));
+      font-family: 'Jost', sans-serif;
+      font-weight: 600;
+      font-size: calc(15.5 * var(--u));
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      color: var(--mus);
+      border: 1.5px solid var(--mus);
+      border-radius: 999px;
+      white-space: nowrap;
+      transition: background-color .2s ease, color .2s ease;
+    }
+    .btn:hover {
+      background: var(--mus);
+      color: var(--dark);
+    }
+    .btn svg {
+      width: calc(22 * var(--u));
+      height: calc(12 * var(--u));
+      display: block;
+      flex-shrink: 0;
+    }
+
+    .btn-fill {
+      background: var(--mus);
+      color: var(--dark);
+      height: calc(55 * var(--u));
+      padding: 0 calc(34 * var(--u));
+    }
+    .btn-fill:hover {
+      background: #eec14f;
+      border-color: #eec14f;
+      color: var(--dark);
+    }
+
+    /* Initial reveal state */
+    .reveal {
+      opacity: 0;
+    }
+
+    /* Section 1 */
+    #s1a {
+      position: absolute;
+      left: calc(50% - 646 * var(--u));
+      top: calc(50% - 187 * var(--u));
+      will-change: transform, opacity;
+    }
+    #s1a h1.h {
+      margin-top: calc(26 * var(--u));
+      font-size: calc(52.5 * var(--u));
+      line-height: 1.067;
+    }
+    #s1a .s1a-btn {
+      margin-top: calc(22 * var(--u));
+      padding: 0 calc(30 * var(--u)) 0 calc(29 * var(--u));
+      gap: calc(22 * var(--u));
+    }
+
+    #s1b {
+      position: absolute;
+      left: calc(50% + 268 * var(--u));
+      top: calc(50% - 150 * var(--u));
+      will-change: transform, opacity;
+    }
+    #s1b h2.h {
+      font-size: calc(52.5 * var(--u));
+      line-height: 1.067;
+      letter-spacing: .088em;
+    }
+    #s1b .p {
+      margin-top: calc(20 * var(--u));
+      width: calc(380 * var(--u));
+    }
+    #s1b .s1b-btn {
+      display: none;
+    }
+
+    /* Section 2 */
+    #s2t {
+      position: absolute;
+      left: 50%;
+      top: calc(50% - 347 * var(--u));
+      text-align: center;
+      opacity: 0;
+      visibility: hidden;
+      will-change: transform, opacity;
+    }
+    #s2t .h {
+      margin-top: calc(29 * var(--u));
+      font-size: calc(55 * var(--u));
+      letter-spacing: .04em;
+      white-space: nowrap;
+    }
+
+    .lab {
+      position: absolute;
+      display: flex;
+      align-items: center;
+      gap: calc(12 * var(--u));
+      transform: translateY(-50%);
+      opacity: 0;
+      visibility: hidden;
+      will-change: opacity;
+      white-space: nowrap;
+    }
+    .lab-line {
+      display: block;
+      height: 1.5px;
+      background: var(--ink);
+      transform-origin: left center;
+      flex-shrink: 0;
+      will-change: transform;
+    }
+    .lab-txt {
+      font-family: 'Jost', sans-serif;
+      font-weight: 600;
+      font-size: calc(18.5 * var(--u));
+      letter-spacing: .15em;
+      line-height: 1;
+      color: var(--ink);
+      text-transform: uppercase;
+    }
+
+    .s2-arrow {
+      position: absolute;
+      top: calc(50% + 47 * var(--u));
+      transform: translateY(-50%);
+      width: calc(20 * var(--u));
+      height: calc(40 * var(--u));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--ink);
+      opacity: 0;
+      visibility: hidden;
+      transition: color .2s ease;
+    }
+    .s2-arrow:hover { color: var(--mus); }
+    .s2-arrow svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    #prev { left: calc(28 * var(--u)); }
+    #next { right: calc(28 * var(--u)); }
+
+    /* Slider Dashes */
+    #dash {
+      position: absolute;
+      left: 50%;
+      top: calc(50% + 388 * var(--u));
+      transform: translateX(-50%);
+      z-index: 6;
+      display: flex;
+      align-items: center;
+      gap: calc(16 * var(--u));
+      pointer-events: none;
+    }
+    #dash .d {
+      display: block;
+      width: calc(44 * var(--u));
+      height: 2.5px;
+      background: rgba(246, 238, 220, .85);
+      transition: background-color .4s ease;
+    }
+    #dash .d.on {
+      background: var(--mus);
+    }
+
+    /* Section 3 */
+    #s3t {
+      position: absolute;
+      left: calc(50% - 644 * var(--u));
+      top: calc(50% - 321 * var(--u));
+      opacity: 0;
+      visibility: hidden;
+      will-change: transform, opacity;
+    }
+    #s3t .h {
+      font-size: calc(55 * var(--u));
+      letter-spacing: .045em;
+    }
+    .s3-sub {
+      font-family: 'Castoro', Georgia, serif;
+      font-style: italic;
+      font-weight: 400;
+      font-size: calc(31 * var(--u));
+      line-height: 1.2;
+      margin: calc(-4 * var(--u)) 0 0;
+      color: var(--ink);
+    }
+    #s3t .btn-fill {
+      margin-top: calc(24 * var(--u));
+    }
+
+    .tag {
+      position: absolute;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: calc(8 * var(--u));
+      opacity: 0;
+      visibility: hidden;
+      will-change: transform, opacity;
+      white-space: nowrap;
+    }
+    .tag-word {
+      font-family: 'Jost', sans-serif;
+      font-weight: 600;
+      font-size: calc(17 * var(--u));
+      letter-spacing: .15em;
+      text-indent: .15em;
+      line-height: 1;
+      margin-top: -.5em;
+      color: var(--ink);
+      text-transform: uppercase;
+    }
+    .tag-tick {
+      display: block;
+      width: 1.5px;
+      height: calc(20 * var(--u));
+      background: var(--ink);
+    }
+
+    /* Phones & Narrow Portrait (<= 820px) */
+    @media (max-width: 820px) {
+      :root {
+        --u: 1px;
+      }
+
+      #nav {
+        height: 64px;
+        padding: 0 18px;
+      }
+      .nav-menu {
+        width: 24px;
+        height: 16px;
+      }
+      .nav-wm,
+      .nav-links,
+      .nav-search {
+        display: none;
+      }
+      .nav-logo {
+        left: 47%;
+        top: 32px;
+        font-size: clamp(19px, 5.2vw, 26px);
+      }
+      .nav-pill {
+        margin-left: auto;
+        height: 30px;
+        padding: 0 11px;
+        font-size: 9.5px;
+        letter-spacing: .12em;
+      }
+
+      .eb {
+        font-size: 11px;
+      }
+      .h {
+        font-size: clamp(29px, 6.4vw, 50px);
+        line-height: 1.06;
+        letter-spacing: normal;
+      }
+      .p {
+        font-size: clamp(15px, 2.3vw, 19px);
+        line-height: 1.4;
+      }
+      .btn {
+        height: 40px;
+        padding: 0 18px;
+        font-size: 11.5px;
+        gap: 10px;
+      }
+      .btn svg {
+        width: 16px;
+        height: 9px;
+      }
+
+      #s1a {
+        left: 22px;
+        top: 84px;
+        right: 22px;
+      }
+      #s1a h1.h {
+        margin-top: 12px;
+        font-size: clamp(29px, 6.4vw, 50px);
+        line-height: 1.06;
+        letter-spacing: normal;
+      }
+      #s1a .s1a-btn {
+        display: none;
+      }
+
+      #s1b {
+        left: 22px;
+        top: auto;
+        bottom: 70px;
+        right: 22px;
+      }
+      #s1b h2.h {
+        display: none;
+      }
+      #s1b .p {
+        margin-top: 0;
+        width: auto;
+        max-width: 330px;
+      }
+      #s1b .s1b-btn {
+        display: inline-flex;
+        margin-top: 16px;
+      }
+
+      #s2t {
+        top: 84px;
+        width: calc(100% - 32px);
+      }
+      #s2t .h {
+        margin-top: 10px;
+        font-size: clamp(22px, 5.6vw, 42px);
+        line-height: 1.06;
+        letter-spacing: normal;
+        white-space: normal;
+      }
+
+      .s2-arrow {
+        display: none;
+      }
+
+      .lab {
+        gap: 7px;
+      }
+      .lab-txt {
+        font-size: 10.5px;
+        letter-spacing: .12em;
+      }
+
+      #s3t {
+        left: 22px;
+        top: 84px;
+        right: 22px;
+      }
+      #s3t .h {
+        font-size: clamp(29px, 6.4vw, 50px);
+        line-height: 1.06;
+        letter-spacing: normal;
+      }
+      .s3-sub {
+        font-size: 19px;
+        margin-top: 2px;
+      }
+      #s3t .btn-fill {
+        margin-top: 14px;
+        height: 40px;
+        padding: 0 18px;
+      }
+
+      .tag {
+        gap: 5px;
+      }
+      .tag-word {
+        font-size: 9.5px;
+      }
+      .tag-tick {
+        height: 8px;
+      }
+
+      #dash {
+        top: auto;
+        bottom: 22px;
+        gap: 10px;
+      }
+      #dash .d {
+        width: 28px;
+      }
+
+      #chat {
+        width: 52px;
+        height: 52px;
+        right: 16px;
+        bottom: 16px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .reveal {
+        opacity: 1 !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header id="nav">
+    <button class="nav-menu" type="button" aria-label="Menu">
+      <span></span><span></span><span></span>
+    </button>
+
+    <a href="/" class="nav-wm" aria-label="Ember and Bun">
+      EMBER <span class="fl-wrap">&amp;<svg class="fl fl-amp" viewBox="0 0 12 16" aria-hidden="true"><path d="M6 0c1 3 5 5 5 9.5A5 5 0 0 1 1 9.5C1 7 3 6 3 3.5 4.5 5 4.8 6 5 7 6 5 6.5 3 6 0z" fill="currentColor"/></svg></span> BUN
+    </a>
+
+    <a href="/" class="nav-logo" aria-label="Ember and Bun Home">
+      EMB<span class="fl-wrap">E<svg class="fl fl-e" viewBox="0 0 12 16" aria-hidden="true"><path d="M6 0c1 3 5 5 5 9.5A5 5 0 0 1 1 9.5C1 7 3 6 3 3.5 4.5 5 4.8 6 5 7 6 5 6.5 3 6 0z" fill="currentColor"/></svg></span>R <span class="fl-wrap">&amp;<svg class="fl fl-amp" viewBox="0 0 12 16" aria-hidden="true"><path d="M6 0c1 3 5 5 5 9.5A5 5 0 0 1 1 9.5C1 7 3 6 3 3.5 4.5 5 4.8 6 5 7 6 5 6.5 3 6 0z" fill="currentColor"/></svg></span> BUN
+    </a>
+
+    <nav class="nav-links" aria-label="Primary">
+      <a href="/">BURGERS</a>
+      <a href="/">SIDES</a>
+      <a href="/">DRINKS</a>
+    </nav>
+
+    <a href="/" class="nav-pill">ORDER NOW</a>
+
+    <button class="nav-search" type="button" aria-label="Search">
+      <svg viewBox="0 0 26 26" aria-hidden="true">
+        <circle cx="10.5" cy="10.5" r="7" fill="none" stroke="currentColor" stroke-width="1.8" />
+        <line x1="16" y1="16" x2="22" y2="22" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+      </svg>
+    </button>
+  </header>
+
+  <button id="chat" type="button" aria-label="Chat with Ember and Bun">
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M4 5.5h16v10.5H10l-4.5 3.5V16H4z" fill="none" stroke="#17130F" stroke-width="1.9" stroke-linejoin="round" />
+    </svg>
+  </button>
+
+  <main>
+    <section id="story" aria-label="Ember and Bun smash burger story">
+      <div id="stage">
+        <img id="plate" alt="Ember and Bun six-burger house menu line-up" decoding="async" />
+        <canvas id="cv" data-testid="story-canvas"></canvas>
+
+        <!-- Section 1 -->
+        <div id="u1" class="ui">
+          <div id="s1a">
+            <p class="eb reveal">SECTION 1 — THE BURGER</p>
+            <h1 class="h reveal">Burgers,<br>stacked one<br>layer at a time.</h1>
+            <a href="/" class="btn s1a-btn reveal">
+              <span>ORDER NOW</span>
+              <svg viewBox="0 0 22 12" aria-hidden="true"><path d="M0 6h20M15 1l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </a>
+          </div>
+          <div id="s1b">
+            <h2 class="h reveal">Smashed<br>to order.</h2>
+            <p class="p reveal">Fresh beef, real ingredients,<br>thoughtfully layered and<br>smash-seared for maximum<br>flavour in every bite.</p>
+            <a href="/" class="btn s1b-btn reveal">
+              <span>ORDER NOW</span>
+              <svg viewBox="0 0 22 12" aria-hidden="true"><path d="M0 6h20M15 1l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </a>
+          </div>
+        </div>
+
+        <!-- Section 2 -->
+        <div id="u2" class="ui">
+          <div id="s2t">
+            <p class="eb">SECTION 2 — THE BUILD</p>
+            <h2 class="h">Flavour in every layer.</h2>
+          </div>
+
+          <div class="lab" data-lab="0"><span class="lab-line"></span><span class="lab-txt">BRIOCHE</span></div>
+          <div class="lab" data-lab="1"><span class="lab-line"></span><span class="lab-txt">HOUSE SAUCE</span></div>
+          <div class="lab" data-lab="2"><span class="lab-line"></span><span class="lab-txt">DOUBLE SMASH</span></div>
+          <div class="lab" data-lab="3"><span class="lab-line"></span><span class="lab-txt">PICKLES</span></div>
+
+          <button id="prev" class="s2-arrow" type="button" aria-label="Previous build step">
+            <svg viewBox="0 0 26 44" aria-hidden="true"><path d="M24 2L3 22l21 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <button id="next" class="s2-arrow" type="button" aria-label="Next build step">
+            <svg viewBox="0 0 26 44" aria-hidden="true"><path d="M2 2l21 20L2 42" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </div>
+
+        <!-- Section 3 -->
+        <div id="u3" class="ui">
+          <div id="s3t">
+            <h2 class="h">A burger for<br>every craving.</h2>
+            <p class="s3-sub">The house menu.</p>
+            <a href="/" class="btn btn-fill">
+              <span>SEE THE MENU</span>
+              <svg viewBox="0 0 22 12" aria-hidden="true"><path d="M0 6h20M15 1l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </a>
+          </div>
+
+          <div class="tag" data-tag="0"><span class="tag-word">CLASSIC</span><span class="tag-tick"></span></div>
+          <div class="tag" data-tag="1"><span class="tag-word">BACON</span><span class="tag-tick"></span></div>
+          <div class="tag" data-tag="2"><span class="tag-word">TRUFFLE</span><span class="tag-tick"></span></div>
+          <div class="tag" data-tag="3"><span class="tag-word">CHICKEN</span><span class="tag-tick"></span></div>
+          <div class="tag" data-tag="4"><span class="tag-word">FIRE</span><span class="tag-tick"></span></div>
+          <div class="tag" data-tag="5"><span class="tag-word">GARDEN</span><span class="tag-tick"></span></div>
+        </div>
+
+        <!-- Slider Dashes -->
+        <div id="dash" aria-hidden="true">
+          <span class="d on"></span>
+          <span class="d"></span>
+          <span class="d"></span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="https://unpkg.com/lenis@1.1.13/dist/lenis.min.js"></script>
+  <script>
+    (() => {
+      'use strict';
+
+      const ASSETS = {
+        A: 'https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20261212_185835_f1253cbc-996a-490c-905d-677c6da14425.mp4',
+        B: 'https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20261212_185836_305ff7ff-0eaa-40a9-8ebd-80013923a8f3.mp4',
+        C: 'https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20261212_185838_789c527a-dfa7-4c0e-b4c7-0dfcd9f9d5cc.mp4',
+        still: 'https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261212_185633_233ef90f-8e7e-4053-b048-5912caa9ab42.png&w=1920&q=85',
+        plate: 'https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261212_185641_f515eecd-aa12-4321-bd19-745355e006db.png&w=1920&q=85',
+        mp4box: 'https://unpkg.com/mp4box@0.5.2/dist/mp4box.all.min.js',
+      };
+
+      const FPS = 25;
+      const MAX_FRAME = 105;
+      const BG = '#110E09';
+
+      const DESKTOP_LABELS = [
+        { xStart: 874, y: 239 },
+        { xStart: 866, y: 335 },
+        { xStart: 898, y: 531 },
+        { xStart: 866, y: 623 },
+      ];
+
+      const MOBILE_LABELS = [
+        { fx: 0.612, fy: 0.232 },
+        { fx: 0.595, fy: 0.357 },
+        { fx: 0.617, fy: 0.598 },
+        { fx: 0.598, fy: 0.710 },
+      ];
+
+      const TAG_POS = [
+        { x: 0.0993, y: 0.479 },
+        { x: 0.268,  y: 0.421 },
+        { x: 0.4174, y: 0.495 },
+        { x: 0.568,  y: 0.321 },
+        { x: 0.720,  y: 0.509 },
+        { x: 0.8917, y: 0.396 },
+      ];
+
+      const clamp = (v, lo = 0, hi = 1) => (v < lo ? lo : v > hi ? hi : v);
+      const lerp = (a, b, t) => a + (b - a) * t;
+      const seg = (v, a, b) => clamp((v - a) / (b - a), 0, 1);
+      const smoothstep = (t) => {
+        const c = clamp(t, 0, 1);
+        return c * c * (3 - 2 * c);
+      };
+      const easeOutCubic = (t) => {
+        const c = clamp(t, 0, 1);
+        const inv = 1 - c;
+        return 1 - inv * inv * inv;
+      };
+      const easeInOutCubic = (t) => {
+        const c = clamp(t, 0, 1);
+        return c < 0.5 ? 4 * c * c * c : 1 - Math.pow(-2 * c + 2, 3) / 2;
+      };
+
+      // DOM refs
+      const storyEl = document.getElementById('story');
+      const stageEl = document.getElementById('stage');
+      const plateEl = document.getElementById('plate');
+      const canvas = document.getElementById('cv');
+      const ctx = canvas.getContext('2d');
+      const s1aEl = document.getElementById('s1a');
+      const s1bEl = document.getElementById('s1b');
+      const s2tEl = document.getElementById('s2t');
+      const s3tEl = document.getElementById('s3t');
+      const prevBtn = document.getElementById('prev');
+      const nextBtn = document.getElementById('next');
+      const dashEl = document.getElementById('dash');
+      const dashBars = Array.from(dashEl.querySelectorAll('.d'));
+      const labEls = Array.from(document.querySelectorAll('.lab'));
+      const labLines = labEls.map((el) => el.querySelector('.lab-line'));
+      const tagEls = Array.from(document.querySelectorAll('.tag'));
+
+      // Prevent navigation on all links
+      document.querySelectorAll('a[href="/"]').forEach((a) => {
+        a.addEventListener('click', (e) => e.preventDefault());
+      });
+
+      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      // Layout state
+      let W = window.innerWidth;
+      let H = stageEl.clientHeight || window.innerHeight;
+      let dpr = Math.min(window.devicePixelRatio || 1, 2);
+      let isMobile = W <= 820;
+      let u = isMobile ? 1 : Math.min(W / 1440, H / 810);
+      let scrollRange = (isMobile ? 5.2 : 6) * H;
+      let plateRect = { x: 0, y: 0, w: 1440, h: 810 };
+
+      function getFrameRectAt(s) {
+        const k2 = easeInOutCubic(seg(s, 0.02, 0.14));
+        if (isMobile) {
+          const fw = 2.2 * W;
+          const fh = (fw * 9) / 16;
+          const fcx = lerp(0.5 * W, 0.385 * W, k2);
+          const fcy = lerp(0.5 * H, 0.53 * H, k2);
+          return { x: fcx - 0.485 * fw, y: fcy - 0.5 * fh, w: fw, h: fh };
+        }
+        const fw = lerp(1394, 1477, k2) * u;
+        const fh = (fw * 9) / 16;
+        const y = H / 2 + lerp(-431, -374, k2) * u;
+        const x = W / 2 + lerp(4, -16, k2) * u - lerp(0.492, 0.48, k2) * fw;
+        return { x, y, w: fw, h: fh };
+      }
+
+      function computePlateRect() {
+        if (isMobile) {
+          const pw = 1.04 * W;
+          const ph = (pw * 9) / 16;
+          const px = (W - pw) / 2;
+          const s3Rect = s3tEl.getBoundingClientRect();
+          const s3Bottom = s3Rect.height > 0 ? (84 + s3Rect.height) : 250;
+          const topBound = s3Bottom + 24;
+          const bottomBound = H - 70;
+          const py = (topBound + bottomBound) / 2 - ph / 2;
+          return { x: px, y: py, w: pw, h: ph };
+        }
+        const pw = 1440 * u;
+        const ph = 810 * u;
+        return { x: (W - pw) / 2, y: H / 2 - 405 * u, w: pw, h: ph };
+      }
+
+      function layoutStatic() {
+        W = window.innerWidth;
+        H = stageEl.clientHeight || window.innerHeight;
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        isMobile = W <= 820;
+        u = isMobile ? 1 : Math.min(W / 1440, H / 810);
+        document.documentElement.style.setProperty('--u', u + 'px');
+
+        const mult = isMobile ? 5.2 : 6;
+        scrollRange = mult * H;
+        storyEl.style.height = (H + scrollRange) + 'px';
+
+        canvas.width = Math.round(W * dpr);
+        canvas.height = Math.round(H * dpr);
+
+        plateRect = computePlateRect();
+        plateEl.style.left = plateRect.x + 'px';
+        plateEl.style.top = plateRect.y + 'px';
+        plateEl.style.width = plateRect.w + 'px';
+        plateEl.style.height = plateRect.h + 'px';
+
+        // Position Section 2 layer labels
+        if (isMobile) {
+          const f2 = getFrameRectAt(0.45);
+          const endX = 0.655 * W;
+          MOBILE_LABELS.forEach((pt, i) => {
+            const rawStart = f2.x + pt.fx * f2.w + 7;
+            const y = f2.y + pt.fy * f2.h;
+            const lineLen = Math.max(14, endX - rawStart);
+            const left = endX - lineLen;
+            labEls[i].style.left = left + 'px';
+            labEls[i].style.top = y + 'px';
+            labLines[i].style.width = lineLen + 'px';
+          });
+        } else {
+          const endX = W / 2 + 240 * u; // design x 960
+          DESKTOP_LABELS.forEach((pt, i) => {
+            const startX = W / 2 + (pt.xStart - 720) * u;
+            const y = H / 2 + (pt.y - 405) * u;
+            const lineLen = Math.max(10, endX - startX);
+            labEls[i].style.left = startX + 'px';
+            labEls[i].style.top = y + 'px';
+            labLines[i].style.width = lineLen + 'px';
+          });
+        }
+
+        // Position Section 3 tags from plate rect
+        TAG_POS.forEach((pt, i) => {
+          tagEls[i].style.left = (plateRect.x + pt.x * plateRect.w) + 'px';
+          tagEls[i].style.top = (plateRect.y + pt.y * plateRect.h) + 'px';
+        });
+      }
+
+      // Lenis smooth scroll
+      let lenis = null;
+      if (typeof window.Lenis === 'function') {
+        lenis = new window.Lenis({
+          duration: 1.35,
+          easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+          smoothWheel: true,
+        });
+      }
+
+      function scrollToProgress(targetS, durationSec = 1.2) {
+        const targetY = clamp(targetS, 0, 1) * scrollRange;
+        if (lenis) {
+          lenis.scrollTo(targetY, { duration: durationSec });
+        } else {
+          window.scrollTo({ top: targetY, behavior: 'smooth' });
+        }
+      }
+
+      prevBtn.addEventListener('click', () => scrollToProgress(0.30, 1.2));
+      nextBtn.addEventListener('click', () => scrollToProgress(0.40, 1.2));
+
+      // Media & frame cache
+      const clips = {
+        A: { blobs: new Array(106), count: 0, done: false, fallbackVideo: null },
+        B: { blobs: new Array(106), count: 0, done: false, fallbackVideo: null },
+        C: { blobs: new Array(106), count: 0, done: false, fallbackVideo: null },
+      };
+
+      const LRU_MAX = 60;
+      const bitmapCache = new Map();
+      const bitmapInflight = new Set();
+      let nextBmpId = 1;
+
+      function touchLRU(cacheKey, bmp) {
+        if (bitmapCache.has(cacheKey)) {
+          bitmapCache.delete(cacheKey);
+        }
+        bitmapCache.set(cacheKey, bmp);
+        while (bitmapCache.size > LRU_MAX) {
+          const oldestKey = bitmapCache.keys().next().value;
+          const oldBmp = bitmapCache.get(oldestKey);
+          bitmapCache.delete(oldestKey);
+          if (oldBmp && typeof oldBmp.close === 'function') {
+            try { oldBmp.close(); } catch (_) {}
+          }
+        }
+      }
+
+      function requestBitmap(clipKey, idx) {
+        if (idx < 0 || idx > MAX_FRAME) return;
+        const cacheKey = clipKey + ':' + idx;
+        if (bitmapCache.has(cacheKey) || bitmapInflight.has(cacheKey)) return;
+        const blob = clips[clipKey].blobs[idx];
+        if (!blob) return;
+        bitmapInflight.add(cacheKey);
+        createImageBitmap(blob)
+          .then((bmp) => {
+            bmp._id = nextBmpId++;
+            bitmapInflight.delete(cacheKey);
+            touchLRU(cacheKey, bmp);
+          })
+          .catch(() => {
+            bitmapInflight.delete(cacheKey);
+          });
+      }
+
+      function prefetchFrames(clipKey, idx, dir) {
+        const d = dir < 0 ? -1 : 1;
+        requestBitmap(clipKey, idx);
+        requestBitmap(clipKey, Math.min(MAX_FRAME, idx + 1));
+        for (let step = 1; step <= 8; step++) {
+          requestBitmap(clipKey, idx + step * d);
+        }
+        for (let step = 1; step <= 3; step++) {
+          requestBitmap(clipKey, idx - step * d);
+        }
+      }
+
+      // Start still image
+      let startStill = null;
+      const stillImg = new Image();
+      stillImg.crossOrigin = 'anonymous';
+      stillImg.onload = () => {
+        stillImg._id = nextBmpId++;
+        startStill = stillImg;
+      };
+      stillImg.src = ASSETS.still;
+
+      // Line-up plate
+      plateEl.src = ASSETS.plate;
+
+      function getBitmapOrPrev(clipKey, idx) {
+        const clamped = Math.min(MAX_FRAME, Math.max(0, idx));
+        const exactKey = clipKey + ':' + clamped;
+        if (bitmapCache.has(exactKey)) {
+          const bmp = bitmapCache.get(exactKey);
+          touchLRU(exactKey, bmp);
+          return bmp;
+        }
+        requestBitmap(clipKey, clamped);
+        for (let j = clamped - 1; j >= 0; j--) {
+          const k = clipKey + ':' + j;
+          if (bitmapCache.has(k)) {
+            const bmp = bitmapCache.get(k);
+            touchLRU(k, bmp);
+            return bmp;
+          }
+        }
+        if (clipKey === 'C') return getBitmapOrPrev('B', MAX_FRAME);
+        if (clipKey === 'B') return getBitmapOrPrev('A', MAX_FRAME);
+        return startStill;
+      }
+
+      function getExactBitmap(clipKey, idx) {
+        const clamped = Math.min(MAX_FRAME, Math.max(0, idx));
+        const key = clipKey + ':' + clamped;
+        if (bitmapCache.has(key)) {
+          const bmp = bitmapCache.get(key);
+          touchLRU(key, bmp);
+          return bmp;
+        }
+        requestBitmap(clipKey, clamped);
+        return null;
+      }
+
+      // Decoding Web Worker using mp4box.js + VideoDecoder
+      const workerCode = `
+        importScripts('${ASSETS.mp4box}');
+
+        async function decodeClip(key, url, maxIdx) {
+          if (typeof VideoDecoder === 'undefined' || typeof OffscreenCanvas === 'undefined') {
+            self.postMessage({ type: 'error', key, reason: 'no-webcodecs' });
+            return;
+          }
+          try {
+            const res = await fetch(url, { mode: 'cors' });
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            const buf = await res.arrayBuffer();
+            buf.fileStart = 0;
+
+            const mp4 = MP4Box.createFile();
+            let videoTrack = null;
+            let description = null;
+            const samples = [];
+
+            await new Promise((resolve, reject) => {
+              mp4.onError = (e) => reject(new Error(String(e)));
+              mp4.onReady = (info) => {
+                videoTrack = info.videoTracks && info.videoTracks[0];
+                if (!videoTrack) {
+                  reject(new Error('No video track'));
+                  return;
+                }
+                const trak = mp4.getTrackById(videoTrack.id);
+                if (trak && trak.mdia && trak.mdia.minf && trak.mdia.minf.stbl && trak.mdia.minf.stbl.stsd) {
+                  for (const entry of trak.mdia.minf.stbl.stsd.entries) {
+                    const box = entry.avcC || entry.hvcC || entry.vpcC || entry.av1C;
+                    if (box) {
+                      const stream = new DataStream(undefined, 0, DataStream.BIG_ENDIAN);
+                      box.write(stream);
+                      description = new Uint8Array(stream.buffer, 8);
+                      break;
+                    }
+                  }
+                }
+                mp4.setExtractionOptions(videoTrack.id, null, { nbSamples: videoTrack.nb_samples || 1000 });
+                mp4.start();
+              };
+              mp4.onSamples = (_id, _user, chunkSamples) => {
+                for (let i = 0; i < chunkSamples.length; i++) {
+                  samples.push(chunkSamples[i]);
+                }
+              };
+              mp4.appendBuffer(buf);
+              mp4.flush();
+              resolve();
+            });
+
+            if (!videoTrack || samples.length === 0) {
+              throw new Error('No extracted samples');
+            }
+
+            const config = {
+              codec: videoTrack.codec,
+              codedWidth: videoTrack.video.width,
+              codedHeight: videoTrack.video.height,
+            };
+            if (description) config.description = description;
+
+            const support = await VideoDecoder.isConfigSupported(config);
+            if (!support.supported) {
+              throw new Error('Codec not supported: ' + config.codec);
+            }
+
+            const pool = [];
+            let inFlightEncodes = 0;
+            let waitingResolvers = [];
+            let idleResolvers = [];
+            let decodeErr = null;
+
+            function notifySlot() {
+              if (inFlightEncodes < 8 && waitingResolvers.length > 0) {
+                const list = waitingResolvers.splice(0);
+                list.forEach((fn) => fn());
+              }
+              if (inFlightEncodes === 0 && idleResolvers.length > 0) {
+                const list = idleResolvers.splice(0);
+                list.forEach((fn) => fn());
+              }
+            }
+
+            const decoder = new VideoDecoder({
+              output(frame) {
+                const idx = Math.round((frame.timestamp / 1e6) * 25);
+                if (idx > maxIdx) {
+                  frame.close();
+                  return;
+                }
+                const oc = pool.pop() || new OffscreenCanvas(1600, 900);
+                const octx = oc.getContext('2d');
+                octx.drawImage(frame, 0, 0, 1600, 900);
+                frame.close();
+                inFlightEncodes++;
+                oc.convertToBlob({ type: 'image/jpeg', quality: 0.9 })
+                  .then((blob) => {
+                    self.postMessage({ type: 'frame', key, i: idx, blob });
+                  })
+                  .catch((e) => {
+                    decodeErr = decodeErr || e;
+                  })
+                  .finally(() => {
+                    if (pool.length < 10) pool.push(oc);
+                    inFlightEncodes--;
+                    notifySlot();
+                  });
+              },
+              error(e) {
+                decodeErr = e;
+              },
+            });
+
+            decoder.configure(config);
+
+            const sampleLimit = Math.min(samples.length, maxIdx + 2);
+            for (let i = 0; i < sampleLimit; i++) {
+              if (decodeErr) break;
+              while (inFlightEncodes >= 8 || decoder.decodeQueueSize >= 12) {
+                await new Promise((r) => {
+                  waitingResolvers.push(r);
+                  setTimeout(r, 8);
+                });
+              }
+              const s = samples[i];
+              decoder.decode(new EncodedVideoChunk({
+                type: s.is_sync ? 'key' : 'delta',
+                timestamp: (s.cts * 1e6) / s.timescale,
+                duration: (s.duration * 1e6) / s.timescale,
+                data: s.data,
+              }));
+            }
+
+            await decoder.flush();
+            decoder.close();
+
+            if (inFlightEncodes > 0) {
+              await new Promise((r) => idleResolvers.push(r));
+            }
+            if (decodeErr) throw decodeErr;
+            self.postMessage({ type: 'done', key });
+          } catch (err) {
+            self.postMessage({ type: 'error', key, reason: String(err && err.message || err) });
+          }
+        }
+
+        self.onmessage = (e) => {
+          const { key, url, maxIdx } = e.data;
+          decodeClip(key, url, maxIdx);
+        };
+      `;
+
+      const workerBlob = new Blob([workerCode], { type: 'application/javascript' });
+      const workerUrl = URL.createObjectURL(workerBlob);
+
+      function decodeClipViaWorker(key, timeoutMs = 15000, maxIdx = MAX_FRAME) {
+        return new Promise((resolve) => {
+          const w = new Worker(workerUrl);
+          let settled = false;
+          const resolveOnce = () => {
+            if (settled) return;
+            settled = true;
+            clearTimeout(timer);
+            resolve();
+          };
+          const timer = setTimeout(resolveOnce, timeoutMs);
+          w.onmessage = (e) => {
+            const msg = e.data;
+            if (msg.type === 'frame') {
+              const c = clips[msg.key];
+              if (msg.i >= 0 && msg.i <= MAX_FRAME) {
+                if (!c.blobs[msg.i]) c.count++;
+                c.blobs[msg.i] = msg.blob;
+                if (msg.key === 'A' && msg.i === 0) {
+                  requestBitmap('A', 0);
+                }
+                if (msg.i === MAX_FRAME || (msg.key === 'C' && msg.i === Math.round(3.3 * FPS))) {
+                  requestBitmap(msg.key, msg.i);
+                }
+              }
+              document.body.dataset['clip' + msg.key + 'Frames'] = String(c.count);
+            } else if (msg.type === 'done' || msg.type === 'error') {
+              clips[msg.key].done = true;
+              if (msg.type === 'error') {
+                document.body.dataset['clip' + msg.key + 'Error'] = msg.reason;
+              }
+              w.terminate();
+              resolveOnce();
+            }
+          };
+          w.onerror = () => {
+            w.terminate();
+            resolveOnce();
+          };
+          w.postMessage({ key, url: ASSETS[key], maxIdx });
+        });
+      }
+
+      // Intro & reveal state
+      let introStartedAt = null;
+      let introDone = reducedMotion;
+      let prevS = 0;
+      let scrollDir = 1;
+
+      function runSection1Reveal() {
+        const revealEls = Array.from(document.querySelectorAll('#u1 .reveal'));
+        if (reducedMotion) {
+          revealEls.forEach((el) => { el.style.opacity = '1'; });
+          return;
+        }
+        revealEls.forEach((el, i) => {
+          if (typeof el.animate === 'function') {
+            el.animate(
+              [
+                { opacity: 0, transform: 'translateY(16px)' },
+                { opacity: 1, transform: 'none' },
+              ],
+              {
+                duration: 1000,
+                delay: 150 + 80 * i,
+                easing: 'cubic-bezier(.2,.7,.2,1)',
+                fill: 'forwards',
+              }
+            );
+          } else {
+            el.style.opacity = '1';
+          }
+        });
+        // Failsafe: force opacity 1 after 2.6 s
+        setTimeout(() => {
+          revealEls.forEach((el) => { el.style.opacity = '1'; });
+        }, 2600);
+      }
+
+      // Drawing helpers
+      function drawFrameWithTopStretch(bmp, fx, fy, fw, fh, alpha) {
+        if (!bmp || alpha <= 0.001) return;
+        const sw = bmp.width || bmp.naturalWidth || 1600;
+        const sh = bmp.height || bmp.naturalHeight || 900;
+        if (!sw || !sh) return;
+
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.drawImage(bmp, fx, fy, fw, fh);
+
+        // Top stretch: while frame top is below page top, stretch top 2/900 source rows up into y=0..fy
+        if (fy > 0.5) {
+          const stripH = Math.max(1, (2 / 900) * sh);
+          ctx.drawImage(bmp, 0, 0, sw, stripH, fx, 0, fw, fy + 1);
+        }
+        ctx.restore();
+      }
+
+      function drawSideAndBottomFeather(fx, fy, fw, fh) {
+        const cw = W;
+        const ch = H;
+        const feather = Math.max(40, 0.04 * fw);
+
+        ctx.fillStyle = BG;
+        if (fx > 0) ctx.fillRect(0, 0, fx + 1, ch);
+        if (fx + fw < cw) ctx.fillRect(fx + fw - 1, 0, cw - (fx + fw) + 2, ch);
+        if (fy + fh < ch) ctx.fillRect(0, fy + fh - 1, cw, ch - (fy + fh) + 2);
+
+        // Left feather
+        const gL = ctx.createLinearGradient(fx, 0, fx + feather, 0);
+        gL.addColorStop(0, BG);
+        gL.addColorStop(1, 'rgba(17,14,9,0)');
+        ctx.fillStyle = gL;
+        ctx.fillRect(fx, 0, feather, ch);
+
+        // Right feather
+        const gR = ctx.createLinearGradient(fx + fw, 0, fx + fw - feather, 0);
+        gR.addColorStop(0, BG);
+        gR.addColorStop(1, 'rgba(17,14,9,0)');
+        ctx.fillStyle = gR;
+        ctx.fillRect(fx + fw - feather, 0, feather, ch);
+
+        // Bottom feather
+        const gB = ctx.createLinearGradient(0, fy + fh, 0, fy + fh - feather);
+        gB.addColorStop(0, BG);
+        gB.addColorStop(1, 'rgba(17,14,9,0)');
+        ctx.fillStyle = gB;
+        ctx.fillRect(0, fy + fh - feather, cw, feather);
+      }
+
+      function getFilmState(s, nowMs) {
+        if (s <= 0) {
+          let t = 0;
+          if (reducedMotion || introDone) {
+            t = 4.24;
+          } else if (introStartedAt !== null) {
+            const elapsed = (nowMs - introStartedAt) / 1000;
+            if (elapsed >= 4.2) {
+              introDone = true;
+              t = 4.24;
+            } else {
+              t = elapsed;
+            }
+          }
+          return { clip: 'A', time: t, seamClip: null, seamTime: 0, seamAlpha: 0 };
+        }
+        introDone = true;
+        if (s <= 0.30) {
+          const t = (s / 0.30) * 2.0;
+          const seamAlpha = t < 0.5 ? 1 - smoothstep(t / 0.5) : 0;
+          return { clip: 'B', time: t, seamClip: seamAlpha > 0 ? 'A' : null, seamTime: 4.24, seamAlpha };
+        }
+        if (s <= 0.40) {
+          const uSeg = (s - 0.30) / 0.10;
+          const t = 2.0 + easeOutCubic(uSeg) * 2.2;
+          return { clip: 'B', time: t, seamClip: null, seamTime: 0, seamAlpha: 0 };
+        }
+        if (s <= 0.55) {
+          return { clip: 'B', time: 4.2, seamClip: null, seamTime: 0, seamAlpha: 0 };
+        }
+        if (s <= 0.75) {
+          const uSeg = (s - 0.55) / 0.20;
+          const t = uSeg * 3.3;
+          const seamAlpha = t < 0.5 ? 1 - smoothstep(t / 0.5) : 0;
+          return { clip: 'C', time: t, seamClip: seamAlpha > 0 ? 'B' : null, seamTime: 4.2, seamAlpha };
+        }
+        return { clip: 'C', time: 3.3, seamClip: null, seamTime: 0, seamAlpha: 0 };
+      }
+
+      function setVisOpacity(el, op) {
+        const clamped = op < 0.001 ? 0 : op > 0.999 ? 1 : op;
+        el.style.opacity = String(clamped);
+        el.style.visibility = clamped === 0 ? 'hidden' : 'visible';
+      }
+
+      function updateUI(s) {
+        // Section 1
+        const s1Op = 1 - smoothstep(seg(s, 0.02, 0.085));
+        const s1Dy = -seg(s, 0, 0.1) * 60 * u;
+        setVisOpacity(s1aEl, s1Op);
+        setVisOpacity(s1bEl, s1Op);
+        const s1Tf = `translate3d(0, ${s1Dy}px, 0)`;
+        s1aEl.style.transform = s1Tf;
+        s1bEl.style.transform = s1Tf;
+
+        // Section 2 title
+        const s2In = smoothstep(seg(s, 0.06, 0.12));
+        const s2Out = 1 - smoothstep(seg(s, 0.60, 0.72));
+        const s2Op = s2In * s2Out;
+        const s2Rise = (1 - easeOutCubic(seg(s, 0.06, 0.13))) * 26 * u;
+        const s2Exit = -easeInOutCubic(seg(s, 0.60, 0.72)) * 0.28 * H;
+        setVisOpacity(s2tEl, s2Op);
+        s2tEl.style.transform = `translate3d(-50%, ${s2Rise + s2Exit}px, 0)`;
+
+        // Labels (0..3)
+        const labOut = 1 - smoothstep(seg(s, 0.555, 0.585));
+        for (let i = 0; i < 4; i++) {
+          const p = seg(s, 0.36 + 0.012 * i, 0.40 + 0.012 * i);
+          const op = smoothstep(p) * labOut;
+          const sc = lerp(0.2, 1, easeOutCubic(p));
+          setVisOpacity(labEls[i], op);
+          labLines[i].style.transform = `scaleX(${sc})`;
+        }
+
+        // Arrows
+        const arrOp = smoothstep(seg(s, 0.10, 0.14)) * (1 - smoothstep(seg(s, 0.58, 0.66)));
+        setVisOpacity(prevBtn, arrOp);
+        setVisOpacity(nextBtn, arrOp);
+
+        // Slider dashes
+        const activeIdx = s < 0.08 ? 0 : 1;
+        dashBars[0].classList.toggle('on', activeIdx === 0);
+        dashBars[1].classList.toggle('on', activeIdx === 1);
+        dashBars[2].classList.remove('on');
+        const dashOp = 1 - smoothstep(seg(s, 0.68, 0.76));
+        setVisOpacity(dashEl, dashOp);
+
+        // Plate
+        const plateOp = smoothstep(seg(s, 0.765, 0.845));
+        setVisOpacity(plateEl, plateOp);
+
+        // Section 3 copy
+        const s3P = seg(s, 0.80, 0.88);
+        const s3Op = smoothstep(s3P);
+        const s3Dy = (1 - easeOutCubic(s3P)) * 30 * u;
+        setVisOpacity(s3tEl, s3Op);
+        s3tEl.style.transform = `translate3d(0, ${s3Dy}px, 0)`;
+
+        // Section 3 tags (0..5)
+        for (let i = 0; i < 6; i++) {
+          const p = seg(s, 0.83 + 0.01 * i, 0.89 + 0.01 * i);
+          const op = smoothstep(p);
+          const dy = (1 - easeOutCubic(p)) * 10;
+          setVisOpacity(tagEls[i], op);
+          tagEls[i].style.transform = `translate3d(-50%, ${dy}px, 0)`;
+        }
+      }
+
+      let lastUiKey = '';
+      let lastCanvasKey = '';
+
+      function renderCanvas(s, nowMs) {
+        const film = getFilmState(s, nowMs);
+        const exactFrame = film.time * FPS;
+        const i0 = Math.min(MAX_FRAME, Math.max(0, Math.floor(exactFrame)));
+        const i1 = Math.min(MAX_FRAME, i0 + 1);
+        const frac = clamp(exactFrame - i0, 0, 1);
+
+        prefetchFrames(film.clip, i0, scrollDir);
+
+        const bmp0 = getBitmapOrPrev(film.clip, i0);
+        const bmp1 = (frac > 0.001 && i1 !== i0) ? getExactBitmap(film.clip, i1) : null;
+        const seamBmp = (film.seamClip && film.seamAlpha > 0.001)
+          ? getBitmapOrPrev(film.seamClip, Math.min(MAX_FRAME, Math.round(film.seamTime * FPS)))
+          : null;
+
+        const canvasKey = [
+          W, H, dpr,
+          s.toFixed(4),
+          film.clip, i0, frac.toFixed(3),
+          film.seamAlpha.toFixed(3),
+          bmp0 ? bmp0._id : 0,
+          bmp1 ? bmp1._id : 0,
+          seamBmp ? seamBmp._id : 0,
+        ].join('|');
+
+        if (canvasKey === lastCanvasKey) return;
+        lastCanvasKey = canvasKey;
+
+        const frame = getFrameRectAt(s);
+        const land = easeInOutCubic(seg(s, 0.75, 0.85));
+
+        ctx.save();
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        if (land > 0) {
+          // Landing mode: transparent canvas behind elliptical mask so #plate dissolves in underneath
+          ctx.clearRect(0, 0, W, H);
+
+          const cx0 = frame.x + 0.493 * frame.w;
+          const cy0 = frame.y + 0.53 * frame.h;
+          const k = (0.151 * plateRect.w) / (0.346 * frame.w);
+          const cx1 = plateRect.x + 0.4155 * plateRect.w;
+          const cy1 = plateRect.y + 0.808 * plateRect.h - (0.833 - 0.53) * frame.h * k;
+
+          const cx = lerp(cx0, cx1, land);
+          const cy = lerp(cy0, cy1, land);
+          const sc = lerp(1, k, land);
+          const dw = frame.w * sc;
+          const dh = frame.h * sc;
+          const dx = cx - 0.493 * dw;
+          const dy = cy - 0.53 * dh;
+
+          if (bmp0) {
+            ctx.drawImage(bmp0, dx, dy, dw, dh);
+            if (bmp1) {
+              ctx.save();
+              ctx.globalAlpha = frac;
+              ctx.drawImage(bmp1, dx, dy, dw, dh);
+              ctx.restore();
+            }
+          }
+
+          // Elliptical radial cutout via destination-in
+          const mask = clamp(land * 3, 0, 1);
+          const rm = lerp(3, 1, mask);
+          const rx = Math.max(1, 0.2 * dw * rm);
+          const ry = Math.max(1, 0.36 * dh * rm);
+
+          ctx.save();
+          ctx.globalCompositeOperation = 'destination-in';
+          ctx.translate(cx, cy);
+          ctx.scale(rx, ry);
+          const g = ctx.createRadialGradient(0, 0, 0, 0, 0, 1);
+          g.addColorStop(0, 'rgba(0,0,0,1)');
+          g.addColorStop(0.8, 'rgba(0,0,0,1)');
+          g.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.fillStyle = g;
+          const span = Math.max(W, H) / Math.min(rx, ry) + 4;
+          ctx.fillRect(-span, -span, span * 2, span * 2);
+          ctx.restore();
+        } else {
+          // Standard stage mode
+          ctx.fillStyle = BG;
+          ctx.fillRect(0, 0, W, H);
+
+          drawFrameWithTopStretch(bmp0, frame.x, frame.y, frame.w, frame.h, 1);
+          if (bmp1) {
+            drawFrameWithTopStretch(bmp1, frame.x, frame.y, frame.w, frame.h, frac);
+          }
+          if (seamBmp) {
+            drawFrameWithTopStretch(seamBmp, frame.x, frame.y, frame.w, frame.h, film.seamAlpha);
+          }
+          drawSideAndBottomFeather(frame.x, frame.y, frame.w, frame.h);
+        }
+
+        ctx.restore();
+
+        document.body.dataset.s = s.toFixed(3);
+        document.body.dataset.clip = film.clip;
+        document.body.dataset.frame = String(i0);
+      }
+
+      // Main animation loop
+      function tick(now) {
+        if (lenis) lenis.raf(now);
+
+        const y = window.scrollY || window.pageYOffset || 0;
+        const s = scrollRange > 0 ? clamp(y / scrollRange, 0, 1) : 0;
+        if (Math.abs(s - prevS) > 0.0001) {
+          scrollDir = s >= prevS ? 1 : -1;
+          prevS = s;
+        }
+
+        const uiKey = s.toFixed(4) + '|' + W + '|' + H;
+        if (uiKey !== lastUiKey) {
+          lastUiKey = uiKey;
+          updateUI(s);
+        }
+        renderCanvas(s, now);
+        requestAnimationFrame(tick);
+      }
+
+      // Resize handling
+      let resizeRaf = 0;
+      window.addEventListener('resize', () => {
+        if (resizeRaf) cancelAnimationFrame(resizeRaf);
+        resizeRaf = requestAnimationFrame(() => {
+          resizeRaf = 0;
+          lastUiKey = '';
+          lastCanvasKey = '';
+          layoutStatic();
+        });
+      });
+
+      // Boot sequence
+      layoutStatic();
+      requestAnimationFrame(tick);
+
+      (async () => {
+        if (document.fonts && document.fonts.ready) {
+          await document.fonts.ready;
+        }
+        layoutStatic();
+        runSection1Reveal();
+
+        // Decode clip A fully first (15 s timeout), then start intro clock
+        await decodeClipViaWorker('A', 15000, MAX_FRAME);
+        if (!reducedMotion && !introDone) {
+          introStartedAt = performance.now();
+        }
+        // Decode clips B and C in parallel in the background (Clip C only needs 0 -> 3.3 s)
+        await Promise.all([
+          decodeClipViaWorker('B', 60000, MAX_FRAME),
+          decodeClipViaWorker('C', 60000, 84),
+        ]);
+      })();
+    })();
+  </script>
+</body>
+</html>

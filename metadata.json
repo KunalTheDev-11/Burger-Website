@@ -1,0 +1,6 @@
+{
+  "name": "Ember & Bun — Smash Burger Scroll Story",
+  "description": "A dark, full-screen, three-section scroll story for Ember & Bun, featuring frame-scrubbed smash-burger cinematography.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
