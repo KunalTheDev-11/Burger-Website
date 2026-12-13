@@ -9,30 +9,33 @@
   <meta property="og:description" content="A dark, full-screen, three-section scroll story for Ember &amp; Bun, featuring frame-scrubbed smash-burger cinematography." />
   <meta property="og:type" content="website" />
   <meta name="twitter:card" content="summary_large_image" />
-  <link rel="preload" href="/fonts/castoro-regular.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="preload" href="/fonts/castoro-italic.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="preload" href="/fonts/jost-variable.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="./fonts/castoro-regular.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="./fonts/castoro-italic.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="./fonts/jost-variable.woff2" as="font" type="font/woff2" crossorigin />
   <style>
     @font-face {
       font-family: 'Castoro';
       font-style: normal;
       font-weight: 400;
       font-display: block;
-      src: url('/fonts/castoro-regular.woff2') format('woff2');
+      src: url('./fonts/castoro-regular.woff2') format('woff2'),
+           url('./public/fonts/castoro-regular.woff2') format('woff2');
     }
     @font-face {
       font-family: 'Castoro';
       font-style: italic;
       font-weight: 400;
       font-display: block;
-      src: url('/fonts/castoro-italic.woff2') format('woff2');
+      src: url('./fonts/castoro-italic.woff2') format('woff2'),
+           url('./public/fonts/castoro-italic.woff2') format('woff2');
     }
     @font-face {
       font-family: 'Jost';
       font-style: normal;
       font-weight: 400 700;
       font-display: block;
-      src: url('/fonts/jost-variable.woff2') format('woff2');
+      src: url('./fonts/jost-variable.woff2') format('woff2'),
+           url('./public/fonts/jost-variable.woff2') format('woff2');
     }
 
     :root {
@@ -838,7 +841,7 @@
     </section>
   </main>
 
-  <script src="https://unpkg.com/lenis@1.1.13/dist/lenis.min.js"></script>
+  <script src="https://unpkg.com/lenis@1.1.13/dist/lenis.min.js" onerror="var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js';document.head.appendChild(s);"></script>
   <script>
     (() => {
       'use strict';
@@ -850,6 +853,7 @@
         still: 'https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261212_185633_233ef90f-8e7e-4053-b048-5912caa9ab42.png&w=1920&q=85',
         plate: 'https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261212_185641_f515eecd-aa12-4321-bd19-745355e006db.png&w=1920&q=85',
         mp4box: 'https://unpkg.com/mp4box@0.5.2/dist/mp4box.all.min.js',
+        mp4boxFallback: 'https://cdn.jsdelivr.net/npm/mp4box@0.5.2/dist/mp4box.all.min.js',
       };
 
       const FPS = 25;
@@ -1016,15 +1020,19 @@
         });
       }
 
-      // Lenis smooth scroll
+      // Lenis smooth scroll (supports deferred fallback CDN load)
       let lenis = null;
-      if (typeof window.Lenis === 'function') {
-        lenis = new window.Lenis({
-          duration: 1.35,
-          easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-          smoothWheel: true,
-        });
+      function initLenis() {
+        if (!lenis && typeof window.Lenis === 'function') {
+          lenis = new window.Lenis({
+            duration: 1.35,
+            easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+            smoothWheel: true,
+          });
+        }
       }
+      initLenis();
+      window.addEventListener('load', initLenis);
 
       function scrollToProgress(targetS, durationSec = 1.2) {
         const targetY = clamp(targetS, 0, 1) * scrollRange;
@@ -1142,9 +1150,13 @@
         return null;
       }
 
-      // Decoding Web Worker using mp4box.js + VideoDecoder
+      // Decoding Web Worker using mp4box.js + VideoDecoder (with jsDelivr mirror)
       const workerCode = `
-        importScripts('${ASSETS.mp4box}');
+        try {
+          importScripts('${ASSETS.mp4box}');
+        } catch (_) {
+          importScripts('${ASSETS.mp4boxFallback}');
+        }
 
         async function decodeClip(key, url, maxIdx) {
           if (typeof VideoDecoder === 'undefined' || typeof OffscreenCanvas === 'undefined') {
@@ -1300,6 +1312,27 @@
       const workerBlob = new Blob([workerCode], { type: 'application/javascript' });
       const workerUrl = URL.createObjectURL(workerBlob);
 
+      function attachFallbackVideo(key) {
+        if (clips[key].fallbackVideo) return;
+        const v = document.createElement('video');
+        v.crossOrigin = 'anonymous';
+        v.muted = true;
+        v.playsInline = true;
+        v.preload = 'auto';
+        v.src = ASSETS[key];
+        v._id = nextBmpId++;
+        v.addEventListener('seeked', () => {
+          v._id = nextBmpId++;
+          lastCanvasKey = '';
+        });
+        v.addEventListener('loadeddata', () => {
+          v._id = nextBmpId++;
+          lastCanvasKey = '';
+        });
+        v.load();
+        clips[key].fallbackVideo = v;
+      }
+
       function decodeClipViaWorker(key, timeoutMs = 15000, maxIdx = MAX_FRAME) {
         return new Promise((resolve) => {
           const w = new Worker(workerUrl);
@@ -1330,12 +1363,16 @@
               clips[msg.key].done = true;
               if (msg.type === 'error') {
                 document.body.dataset['clip' + msg.key + 'Error'] = msg.reason;
+                if (clips[msg.key].count === 0) {
+                  attachFallbackVideo(msg.key);
+                }
               }
               w.terminate();
               resolveOnce();
             }
           };
           w.onerror = () => {
+            if (clips[key].count === 0) attachFallbackVideo(key);
             w.terminate();
             resolveOnce();
           };
@@ -1382,8 +1419,8 @@
       // Drawing helpers
       function drawFrameWithTopStretch(bmp, fx, fy, fw, fh, alpha) {
         if (!bmp || alpha <= 0.001) return;
-        const sw = bmp.width || bmp.naturalWidth || 1600;
-        const sh = bmp.height || bmp.naturalHeight || 900;
+        const sw = bmp.videoWidth || bmp.width || bmp.naturalWidth || 1600;
+        const sh = bmp.videoHeight || bmp.height || bmp.naturalHeight || 900;
         if (!sw || !sh) return;
 
         ctx.save();
@@ -1550,8 +1587,18 @@
 
         prefetchFrames(film.clip, i0, scrollDir);
 
-        const bmp0 = getBitmapOrPrev(film.clip, i0);
-        const bmp1 = (frac > 0.001 && i1 !== i0) ? getExactBitmap(film.clip, i1) : null;
+        let bmp0 = getBitmapOrPrev(film.clip, i0);
+        let bmp1 = (frac > 0.001 && i1 !== i0) ? getExactBitmap(film.clip, i1) : null;
+        const fbVid = clips[film.clip].fallbackVideo;
+        if (fbVid && clips[film.clip].count === 0) {
+          if (fbVid.readyState >= 2) {
+            if (Math.abs(fbVid.currentTime - film.time) > 0.04 && !fbVid.seeking) {
+              try { fbVid.currentTime = film.time; } catch (_) {}
+            }
+            bmp0 = fbVid;
+            bmp1 = null;
+          }
+        }
         const seamBmp = (film.seamClip && film.seamAlpha > 0.001)
           ? getBitmapOrPrev(film.seamClip, Math.min(MAX_FRAME, Math.round(film.seamTime * FPS)))
           : null;
@@ -1696,6 +1743,7 @@
           decodeClipViaWorker('B', 60000, MAX_FRAME),
           decodeClipViaWorker('C', 60000, 84),
         ]);
+        URL.revokeObjectURL(workerUrl);
       })();
     })();
   </script>
